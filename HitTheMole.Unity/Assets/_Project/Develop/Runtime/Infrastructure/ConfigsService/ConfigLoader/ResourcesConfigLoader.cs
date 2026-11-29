@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader
@@ -13,18 +15,30 @@ namespace _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader
             _configPaths = configPaths;
         }
 
-        public void Load(Action<Type, object> addConfig)
+        public UniTask<int> CountConfigsAsync(CancellationToken token)
         {
+            return UniTask.FromResult(_configPaths.Count);
+        }
+
+        public async UniTask LoadAsync(Action<Type, object> addConfig, CancellationToken token)
+        {
+            List<UniTask> tasks = new List<UniTask>();
+            
             foreach (KeyValuePair<Type, string> configPath in _configPaths)
-            {
-                ScriptableObject config = Resources.Load<ScriptableObject>(configPath.Value);
+                tasks.Add(LoadConfigAsync(configPath.Key, configPath.Value, addConfig, token));
+            
+            await UniTask.WhenAll(tasks);
+        }
 
-                if (config == null)
-                    throw new InvalidOperationException(
-                        $"Config of type '{configPath.Key.Name}' is not found in Resources at path '{configPath.Value}'.");
-
-                addConfig(configPath.Key, config);
-            }
+        private async UniTask LoadConfigAsync(Type type, string path, Action<Type, object> addConfig,
+            CancellationToken token)
+        {
+            UnityEngine.Object result = await Resources.LoadAsync(path).ToUniTask(cancellationToken: token);
+            
+            if (result == null)
+                throw new InvalidOperationException($"Can't load config {path}");
+            
+            addConfig(type, result);
         }
     }
 }

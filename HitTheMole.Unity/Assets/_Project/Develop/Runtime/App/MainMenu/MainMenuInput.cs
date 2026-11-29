@@ -27,7 +27,7 @@ namespace _Project.Develop.Runtime.App.MainMenu
 
             for (int level = 1; level <= _playerProgress.LevelCount; level++)
             {
-                if (_inputService.IsNumberPressed(level) == false)
+                if (_inputService. IsNumberPressed(level) == false)
                     continue;
 
                 if (_playerProgress.IsUnlocked(level))

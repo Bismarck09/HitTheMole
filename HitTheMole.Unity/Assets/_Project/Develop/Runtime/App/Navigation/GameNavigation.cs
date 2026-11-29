@@ -1,5 +1,10 @@
+using System;
+using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
+using Cysharp.Threading.Tasks;
+using UnityEngine;
+using VContainer;
 
 namespace _Project.Develop.Runtime.App.Navigation
 {
@@ -9,8 +14,7 @@ namespace _Project.Develop.Runtime.App.Navigation
         private readonly ConfigsProviderService _configsProviderService;
 
         private GameNavigationConfig _config;
-
-        public int GameplayLevel { get; private set; }
+        
 
         public GameNavigation(ISceneLoader sceneLoader, ConfigsProviderService configsProviderService)
         {
@@ -28,13 +32,25 @@ namespace _Project.Develop.Runtime.App.Navigation
                 return _config;
             }
         }
-
-        public void OpenMainMenu() => _sceneLoader.Load(Config.MainMenuSceneKey);
+  
+        public void OpenMainMenu() => SwitchTo(Config.MainMenuSceneKey, null);
 
         public void OpenGameplay(int level)
         {
-            GameplayLevel = level;
-            _sceneLoader.Load(Config.GameplaySceneKey);
+            SwitchTo(Config.GameplaySceneKey, new GameplayInputSceneArgs(level));
+        }
+
+        private void SwitchTo(string sceneKey, IInputSceneArgs args)
+        {
+            _sceneLoader.LoadAsync(sceneKey, Application.exitCancellationToken, ToExtraRegistrations(args)).Forget();
+        }
+
+        private static Action<IContainerBuilder> ToExtraRegistrations(IInputSceneArgs args)
+        {
+            if (args == null)
+                return null;
+            
+            return builder => builder.RegisterInstance(args).As(args.GetType());
         }
     }
 }

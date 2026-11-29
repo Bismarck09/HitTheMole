@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader;
+using Cysharp.Threading.Tasks;
 
 namespace _Project.Develop.Runtime.Infrastructure.ConfigsService
 {
@@ -14,12 +16,33 @@ namespace _Project.Develop.Runtime.Infrastructure.ConfigsService
             _loaders = loaders;
         }
 
-        public void Load()
+        public async UniTask LoadAsync(IProgress<ConfigsLoadProgress> progress,  CancellationToken cancellationToken)
         {
             _configs.Clear();
 
+            int total = 0;
+
             foreach (IConfigLoader loader in _loaders)
-                loader.Load(AddConfig);
+                total += await loader.CountConfigsAsync(cancellationToken);
+
+            int loaded = 0;
+            progress?.Report(new ConfigsLoadProgress(loaded, total));
+
+            Action<Type, object> addConfig = (type, config) =>
+            {
+                if (_configs.TryAdd(type, config) == false)
+                    throw new InvalidOperationException($"Duplicate config type '{type.Name}'");
+
+                loaded++;
+                progress?.Report(new ConfigsLoadProgress(loaded, total));
+            };
+
+            List<UniTask> tasks = new List<UniTask>();
+
+            foreach (IConfigLoader loader in _loaders)
+                tasks.Add(loader.LoadAsync(addConfig, cancellationToken));
+            
+            await UniTask.WhenAll(tasks);
         }
 
         public T GetConfig<T>() where T : class
@@ -31,12 +54,6 @@ namespace _Project.Develop.Runtime.Infrastructure.ConfigsService
 
             return (T)config;
         }
-
-        private void AddConfig(Type type, object config)
-        {
-            if (_configs.TryAdd(type, config) == false)
-                throw new InvalidOperationException(
-                    $"Duplicate config type '{type.Name}': more than one source provides a config of this type.");
-        }
+        
     }
 }

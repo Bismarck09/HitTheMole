@@ -1,12 +1,16 @@
+using System;
+using System.Threading;
 using _Project.Develop.Runtime.App.Navigation;
+using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Meta.Features.Economy;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer.Unity;
 
 namespace _Project.Develop.Runtime.App.Bootstrap
 {
-    public sealed class AppBootstrap : IStartable
+    public sealed class AppBootstrap : IAsyncStartable
     {
         private const int TARGET_FRAME_RATE = 60;
 
@@ -21,11 +25,23 @@ namespace _Project.Develop.Runtime.App.Bootstrap
             _wallet = wallet;
         }
 
-        public void Start()
+        public async UniTask StartAsync(CancellationToken token)
+        {
+            try
+            {
+                await StartAppAsync(token);
+            }
+            catch (OperationCanceledException)
+            {
+                
+            }
+        }
+
+        private async UniTask StartAppAsync(CancellationToken token)
         {
             SetupApp();
 
-            _configsProviderService.Load();
+            await  _configsProviderService.LoadAsync(new ConfigsLoadProgressLog(), token);
 
             int startingGold = _configsProviderService.GetConfig<MapDataConfig>().StartingGold;
             if (startingGold > 0)

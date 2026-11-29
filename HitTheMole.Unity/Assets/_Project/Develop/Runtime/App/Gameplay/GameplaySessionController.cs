@@ -18,14 +18,16 @@ namespace _Project.Develop.Runtime.App.Gameplay
         private readonly InputService _inputService;
         private readonly MoleGameService _moleGameService;
         private readonly LevelData _levelData;
+        private readonly GameplayInputSceneArgs _sceneArgs;
 
         private int _level;
         private bool _isLeaving;
 
         public GameplaySessionController(GameNavigation gameNavigation, ConfigsProviderService configsProvider,
             PlayerProgressService playerProgress, WalletService wallet, InputService inputService,
-            MoleGameService moleGameService, LevelData levelData)
+            MoleGameService moleGameService, LevelData levelData, GameplayInputSceneArgs sceneArgs)
         {
+            _sceneArgs = sceneArgs;
             _gameNavigation = gameNavigation;
             _configsProvider = configsProvider;
             _playerProgress = playerProgress;
@@ -37,7 +39,7 @@ namespace _Project.Develop.Runtime.App.Gameplay
 
         public void Start()
         {
-            _level = _gameNavigation.GameplayLevel;
+            _level = _sceneArgs.Level;
             LevelConditions conditions = _configsProvider.GetConfig<MapDataConfig>().GetLevel(_level);
 
             _levelData.OnFinished += Finish;
