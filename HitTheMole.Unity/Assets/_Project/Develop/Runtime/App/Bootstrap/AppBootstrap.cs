@@ -42,12 +42,16 @@ namespace _Project.Develop.Runtime.App.Bootstrap
             SetupApp();
 
             await  _configsProviderService.LoadAsync(new ConfigsLoadProgressLog(), token);
+            Debug.Log("Конфиги загружены");
 
             int startingGold = _configsProviderService.GetConfig<MapDataConfig>().StartingGold;
             if (startingGold > 0)
                 _wallet.Add(CurrencyId.Gold, startingGold);
+            
+            Debug.Log("Золото подгружено");
 
             _gameNavigation.OpenMainMenu();
+            
         }
 
         private void SetupApp()

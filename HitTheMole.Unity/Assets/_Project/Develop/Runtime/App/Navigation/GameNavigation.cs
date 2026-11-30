@@ -14,6 +14,9 @@ namespace _Project.Develop.Runtime.App.Navigation
         private readonly ConfigsProviderService _configsProviderService;
 
         private GameNavigationConfig _config;
+        private IInputSceneArgs _args;
+        
+        public IInputSceneArgs Args => _args;
         
 
         public GameNavigation(ISceneLoader sceneLoader, ConfigsProviderService configsProviderService)
@@ -33,16 +36,32 @@ namespace _Project.Develop.Runtime.App.Navigation
             }
         }
   
-        public void OpenMainMenu() => SwitchTo(Config.MainMenuSceneKey, null);
+        public void OpenMainMenu() => SwitchTo(Config.MainMenuSceneKey, null).Forget();
 
         public void OpenGameplay(int level)
         {
-            SwitchTo(Config.GameplaySceneKey, new GameplayInputSceneArgs(level));
+            _args = new GameplayInputSceneArgs(level);
+            SwitchTo(Config.GameplaySceneKey, _args).Forget();
         }
 
-        private void SwitchTo(string sceneKey, IInputSceneArgs args)
+        private async UniTaskVoid SwitchTo(string sceneKey, IInputSceneArgs args)
         {
-            _sceneLoader.LoadAsync(sceneKey, Application.exitCancellationToken, ToExtraRegistrations(args)).Forget();
+            if (args == null)
+            {
+                await _sceneLoader.LoadAsync(sceneKey, Application.exitCancellationToken, ToExtraRegistrations(args));
+                return;
+            }
+            
+            args.IsLoaded = false;
+
+            try
+            {
+                await _sceneLoader.LoadAsync(sceneKey, Application.exitCancellationToken, ToExtraRegistrations(args));
+            }
+            finally
+            {
+                args.IsLoaded = true;
+            }
         }
 
         private static Action<IContainerBuilder> ToExtraRegistrations(IInputSceneArgs args)
