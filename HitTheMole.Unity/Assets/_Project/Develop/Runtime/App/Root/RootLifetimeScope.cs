@@ -7,6 +7,7 @@ using _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
+using UnityEngine.SceneManagement;
 using VContainer;
 using VContainer.Unity;
 
@@ -14,19 +15,22 @@ namespace _Project.Develop.Runtime.App.Root
 {
     public class RootLifetimeScope : LifetimeScope
     {
+        private const string _bufferSceneKey = "Empty";
+        
         protected override void Configure(IContainerBuilder builder)
         {
             InstallSceneLoading(builder);
             InstallNavigation(builder);
             InstallConfigs(builder);
             InstallMeta(builder);
-            builder.Register<InputService>(Lifetime.Singleton);
             InstallApplicationStatus(builder);
+            builder.Register<InputService>(Lifetime.Singleton);
         }
 
         private void InstallSceneLoading(IContainerBuilder builder)
         {
             builder.Register<ISceneLoader, BuiltInSceneLoader>(Lifetime.Singleton);
+            builder.Register<SceneService>(Lifetime.Singleton).WithParameter("bufferSceneKey", _bufferSceneKey);
         }
 
         private void InstallNavigation(IContainerBuilder builder)

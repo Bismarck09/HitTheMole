@@ -1,27 +1,28 @@
 using System;
-using _Project.Develop.Runtime.Infrastructure;
+using _Project.Develop.Runtime.App.Gameplay;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer;
+using UnityEngine.SceneManagement;
+using VContainer.Unity;
 
 namespace _Project.Develop.Runtime.App.Navigation
 {
     public sealed class GameNavigation
     {
-        private readonly ISceneLoader _sceneLoader;
+        private readonly SceneService _sceneService;
         private readonly ConfigsProviderService _configsProviderService;
 
         private GameNavigationConfig _config;
-        private IInputSceneArgs _args;
-        
-        public IInputSceneArgs Args => _args;
-        
+        private bool _isLeaving;
 
-        public GameNavigation(ISceneLoader sceneLoader, ConfigsProviderService configsProviderService)
+        public int GameplayLevel { get; private set; }
+
+        public GameNavigation(SceneService sceneService, ConfigsProviderService configsProviderService)
         {
-            _sceneLoader = sceneLoader;
+            _sceneService = sceneService;
             _configsProviderService = configsProviderService;
         }
 
@@ -38,38 +39,40 @@ namespace _Project.Develop.Runtime.App.Navigation
   
         public void OpenMainMenu() => SwitchTo(Config.MainMenuSceneKey, null).Forget();
 
-        public void OpenGameplay(int level)
-        {
-            _args = new GameplayInputSceneArgs(level);
-            SwitchTo(Config.GameplaySceneKey, _args).Forget();
-        }
+        public void OpenGameplay(int level) =>
+            SwitchTo(Config.GameplaySceneKey, new GameplayInputSceneArgs(level)).Forget();
 
-        private async UniTaskVoid SwitchTo(string sceneKey, IInputSceneArgs args)
+        private async UniTask SwitchTo(string sceneKey, GameplayInputSceneArgs args)
         {
-            if (args == null)
-            {
-                await _sceneLoader.LoadAsync(sceneKey, Application.exitCancellationToken, ToExtraRegistrations(args));
+            if (_isLeaving)
                 return;
-            }
-            
-            args.IsLoaded = false;
+
+            _isLeaving = true;
 
             try
             {
-                await _sceneLoader.LoadAsync(sceneKey, Application.exitCancellationToken, ToExtraRegistrations(args));
+                var token = Application.exitCancellationToken;
+                token.ThrowIfCancellationRequested();
+
+                Scene scene = await _sceneService.SwitchToAsync(sceneKey, token, args);
+                token.ThrowIfCancellationRequested();
+
+                if (args == null)
+                    return;
+
+                LifetimeScope scope = LifetimeScope.Find<GameplayLifetimeScope>(scene);
+
+                if (scope == null || scope.Container == null)
+                    throw new InvalidOperationException($"Скоп геймплея не найден в сцене '{scene.name}'.");
+
+                GameplayLevel = args.Level;
+                GameplayBootstrap bootstrap = scope.Container.Resolve<GameplayBootstrap>();
+                await bootstrap.PrepareAndStartAsync(scope.destroyCancellationToken);
             }
             finally
             {
-                args.IsLoaded = true;
+                _isLeaving = false;
             }
-        }
-
-        private static Action<IContainerBuilder> ToExtraRegistrations(IInputSceneArgs args)
-        {
-            if (args == null)
-                return null;
-            
-            return builder => builder.RegisterInstance(args).As(args.GetType());
         }
     }
 }

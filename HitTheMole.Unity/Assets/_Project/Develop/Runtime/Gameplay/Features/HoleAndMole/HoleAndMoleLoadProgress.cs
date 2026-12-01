@@ -11,5 +11,5 @@ public struct HoleAndMoleLoadProgress
         Total = total;
     }
 
-    public float Percent => Total > 0 ? (float)Created / Total : 0;
+    public float Percent => Total > 0 ? (float)Created / Total * 100 : 0;
 }

@@ -18,16 +18,13 @@ namespace _Project.Develop.Runtime.App.Gameplay
         private readonly InputService _inputService;
         private readonly MoleGameService _moleGameService;
         private readonly LevelData _levelData;
-        private readonly GameplayInputSceneArgs _sceneArgs;
 
         private int _level;
-        private bool _isLeaving;
 
         public GameplaySessionController(GameNavigation gameNavigation, ConfigsProviderService configsProvider,
             PlayerProgressService playerProgress, WalletService wallet, InputService inputService,
-            MoleGameService moleGameService, LevelData levelData, GameplayInputSceneArgs sceneArgs)
+            MoleGameService moleGameService, LevelData levelData)
         {
-            _sceneArgs = sceneArgs;
             _gameNavigation = gameNavigation;
             _configsProvider = configsProvider;
             _playerProgress = playerProgress;
@@ -39,7 +36,7 @@ namespace _Project.Develop.Runtime.App.Gameplay
 
         public void Start()
         {
-            _level = _sceneArgs.Level;
+            _level = _gameNavigation.GameplayLevel;
             LevelConditions conditions = _configsProvider.GetConfig<MapDataConfig>().GetLevel(_level);
 
             _levelData.OnFinished += Finish;
@@ -51,23 +48,18 @@ namespace _Project.Develop.Runtime.App.Gameplay
 
         public void Tick()
         {
-            if (_isLeaving || _levelData.IsFinished == false)
+            if (_levelData.IsFinished == false)
                 return;
 
             if (_inputService.IsPressed(Key.Space))
             {
-                _isLeaving = true;
-
                 if (_levelData.IsWon)
                     _gameNavigation.OpenMainMenu();
                 else
                     _gameNavigation.OpenGameplay(_level);
             }
             else if (_levelData.IsWon == false && _inputService.IsPressed(Key.Escape))
-            {
-                _isLeaving = true;
                 _gameNavigation.OpenMainMenu();
-            }
         }
 
         public void Dispose()

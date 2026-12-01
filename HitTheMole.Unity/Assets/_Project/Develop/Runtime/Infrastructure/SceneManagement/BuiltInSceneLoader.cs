@@ -11,19 +11,21 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneManagement
     {
         private IDisposable _registrationWindow;
         
-        public async UniTask LoadAsync(string sceneKey, CancellationToken token, Action<IContainerBuilder> extraRegistrations, IProgress<float> progress = null)
+        public async UniTask<Scene> LoadAsync(string sceneKey, CancellationToken token, Action<IContainerBuilder> extraRegistrations,
+            IProgress<float> progress = null)
         {
             if (extraRegistrations == null)
             {
-                await SceneManager.LoadSceneAsync(sceneKey).ToUniTask(progress, cancellationToken:  token);
-                return;
+                await SceneManager.LoadSceneAsync(sceneKey, LoadSceneMode.Additive).ToUniTask(progress, cancellationToken:  token);
+                return SceneManager.GetSceneByName(sceneKey);
             }
             
             _registrationWindow = LifetimeScope.Enqueue(extraRegistrations);
 
             try
             {
-                await SceneManager.LoadSceneAsync(sceneKey).ToUniTask(progress, cancellationToken:  token);
+                await SceneManager.LoadSceneAsync(sceneKey, LoadSceneMode.Additive).ToUniTask(progress, cancellationToken:  token);
+                return SceneManager.GetSceneByName(sceneKey);
             }
             finally
             {
@@ -36,6 +38,8 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneManagement
             _registrationWindow?.Dispose();
             _registrationWindow = null;
         }
+
+        public UniTask UnloadAsync(string sceneKey) => SceneManager.UnloadSceneAsync(sceneKey).ToUniTask();
 
         public void Dispose() => CloseRegistrationWindow();
     }

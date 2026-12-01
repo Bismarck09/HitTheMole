@@ -1,30 +1,25 @@
 using System.Threading;
-using _Project.Develop.Runtime.App.Navigation;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
-using VContainer.Unity;
 
 namespace _Project.Develop.Runtime.App.Gameplay
 {
-    internal sealed class GameplayBootstrap : IAsyncStartable
+    internal sealed class GameplayBootstrap
     {
         private readonly GameFieldInitializer _gameFieldInitializer;
         private readonly GameplaySessionController _session;
-        private readonly GameNavigation _navigation;
 
-        public GameplayBootstrap(GameFieldInitializer gameFieldInitializer, GameplaySessionController session, GameNavigation gameNavigation)
+        public GameplayBootstrap(GameFieldInitializer gameFieldInitializer, GameplaySessionController session)
         {
             _gameFieldInitializer = gameFieldInitializer;
             _session = session;
-            _navigation = gameNavigation;
         }
 
-        public async UniTask StartAsync(CancellationToken cancellation = new CancellationToken())
+        public async UniTask PrepareAndStartAsync(CancellationToken token)
         {
-            await UniTask.WaitUntil(() =>_navigation.Args.IsLoaded);
-            Debug.Log("Загрузка уровня завершена");
-            
-            await _gameFieldInitializer.InitializeAsync(new HoleAndMoleLoadProgressLog(), cancellation);
+            token.ThrowIfCancellationRequested();
+            await _gameFieldInitializer.InitializeAsync(new HoleAndMoleLoadProgressLog(), token);
+            token.ThrowIfCancellationRequested();
+
             _session.Start();
         }
     }

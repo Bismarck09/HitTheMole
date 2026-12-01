@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Content/Scenes/Gameplay.unity
     guid: 9f8bca4d42cf04c4f801e733aebf8048
+  - enabled: 1
+    path: Assets/_Project/Content/Scenes/Empty.unity
+    guid: d1a93bb621e384543bed231e6aaee49c
   m_configObjects: {}

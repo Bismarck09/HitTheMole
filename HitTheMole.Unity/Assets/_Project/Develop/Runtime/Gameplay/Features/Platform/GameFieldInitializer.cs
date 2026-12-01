@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using _Project.Develop.Runtime;
+using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -11,20 +12,20 @@ internal sealed class GameFieldInitializer
     private readonly GameFieldFactory _gameFieldFactory;
     private readonly MapDataConfig _mapDataConfig;
     private readonly MoleHoleRepository _repository;
-    private readonly GameplayInputSceneArgs _sceneArgs;
+    private readonly GameNavigation _gameNavigation;
 
     public GameFieldInitializer(GameFieldFactory gameFieldFactory, ConfigsProviderService configsProviderService,
-        MoleHoleRepository repository, GameplayInputSceneArgs sceneArgs)
+        MoleHoleRepository repository, GameNavigation gameNavigation)
     {
         _gameFieldFactory = gameFieldFactory;
         _mapDataConfig = configsProviderService.GetConfig<MapDataConfig>();
         _repository = repository;
-        _sceneArgs = sceneArgs;
+        _gameNavigation = gameNavigation;
     }
 
     public async UniTask InitializeAsync(IProgress<HoleAndMoleLoadProgress> progress, CancellationToken token)
     {
-        LevelConditions conditions = _mapDataConfig.GetLevel(_sceneArgs.Level);
+        LevelConditions conditions = _mapDataConfig.GetLevel(_gameNavigation.GameplayLevel);
         HoleField field = _gameFieldFactory.Create(_mapDataConfig.Field, Vector3.zero, Quaternion.identity);
         int rows = conditions.Rows;
         int columns = conditions.Columns;
@@ -40,7 +41,7 @@ internal sealed class GameFieldInitializer
             {
                 Vector3 position = field.GetHolePosition(row, column, rows, columns);
                 CreateHoleWithMole(field, position, row * columns + column + 1);
-                await UniTask.Yield();
+                await UniTask.NextFrame(token);
                 
                 created++;
                 progress?.Report(new HoleAndMoleLoadProgress(created, total));
