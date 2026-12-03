@@ -4,7 +4,9 @@ using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Infrastructure.ApplicationStatus;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader;
+using _Project.Develop.Runtime.Infrastructure.Flow;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
+using _Project.Develop.Runtime.Infrastructure.SceneTransitions;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
 using UnityEngine.SceneManagement;
@@ -19,6 +21,7 @@ namespace _Project.Develop.Runtime.App.Root
         
         protected override void Configure(IContainerBuilder builder)
         {
+            InstallFlow(builder);
             InstallSceneLoading(builder);
             InstallNavigation(builder);
             InstallConfigs(builder);
@@ -36,6 +39,7 @@ namespace _Project.Develop.Runtime.App.Root
         private void InstallNavigation(IContainerBuilder builder)
         {
             builder.Register<GameNavigation>(Lifetime.Singleton);
+            builder.Register<GameTransitionService>(Lifetime.Singleton);
         }
 
         private void InstallApplicationStatus(IContainerBuilder builder)
@@ -63,6 +67,12 @@ namespace _Project.Develop.Runtime.App.Root
                     [typeof(GameNavigationConfig)] = "Configs/GameNavigationConfig",
                     [typeof(MapDataConfig)] = "Configs/MapDataConfig",
                 });
+        }
+        
+        private void InstallFlow(IContainerBuilder builder)
+        {
+            builder.Register<FlowRunner>(Lifetime.Singleton);
+            builder.Register<FlowProgressLog>(Lifetime.Singleton);
         }
     }
 }

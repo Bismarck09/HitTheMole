@@ -3,6 +3,7 @@ using System.Threading;
 using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Infrastructure.Flow;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -12,17 +13,27 @@ namespace _Project.Develop.Runtime.App.Bootstrap
 {
     public sealed class AppBootstrap : IAsyncStartable
     {
+        private const string FLOW_NAME = "App startup";
         private const int TARGET_FRAME_RATE = 60;
 
         private readonly ConfigsProviderService _configsProviderService;
         private readonly GameNavigation _gameNavigation;
         private readonly WalletService _wallet;
+        private readonly FlowRunner _runner;
+        private readonly AppStartupSteps _startupSteps;
+        private readonly FlowProgressLog _progressLog;
 
-        public AppBootstrap(ConfigsProviderService configsProviderService, GameNavigation gameNavigation, WalletService wallet)
+        public AppBootstrap(ConfigsProviderService configsProviderService, GameNavigation gameNavigation, WalletService wallet,
+            FlowRunner runner,
+            AppStartupSteps startupSteps,
+            FlowProgressLog progressLog)
         {
             _configsProviderService = configsProviderService;
             _gameNavigation = gameNavigation;
             _wallet = wallet;
+            _runner = runner;
+            _startupSteps = startupSteps;
+            _progressLog = progressLog;
         }
 
         public async UniTask StartAsync(CancellationToken token)
@@ -41,34 +52,10 @@ namespace _Project.Develop.Runtime.App.Bootstrap
         {
             SetupApp();
 
-            await  LoadConfigsAsync(token);
-
-            LoadResources();
+            await _runner.RunAsync(FLOW_NAME, _startupSteps.Build(), _progressLog, token);
 
             _gameNavigation.OpenMainMenu();
             
-        }
-
-        private async UniTask LoadConfigsAsync(CancellationToken token)
-        {
-            try
-            {
-                await _configsProviderService.LoadAsync(new ConfigsLoadProgressLog(), token);
-                Debug.Log("Конфиги подгружены.");
-            }
-            catch (OperationCanceledException)
-            {
-                Debug.Log("Загрузка конфигов прервалась.");
-            }
-        }
-
-        private void LoadResources()
-        {
-            int startingGold = _configsProviderService.GetConfig<MapDataConfig>().StartingGold;
-            if (startingGold > 0)
-                _wallet.Add(CurrencyId.Gold, startingGold);
-            
-            Debug.Log("Золото подгружено");
         }
 
         private void SetupApp()

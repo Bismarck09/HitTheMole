@@ -1,5 +1,6 @@
 using System;
 using _Project.Develop.Runtime.App.Navigation;
+using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
@@ -11,32 +12,34 @@ namespace _Project.Develop.Runtime.App.Gameplay
 {
     internal sealed class GameplaySessionController : ITickable, IDisposable
     {
-        private readonly GameNavigation _gameNavigation;
+        private readonly GameplayInputSceneArgs _sceneArgs;
         private readonly ConfigsProviderService _configsProvider;
         private readonly PlayerProgressService _playerProgress;
         private readonly WalletService _wallet;
         private readonly InputService _inputService;
         private readonly MoleGameService _moleGameService;
         private readonly LevelData _levelData;
+        private readonly GameNavigation _gameNavigation;
 
         private int _level;
 
-        public GameplaySessionController(GameNavigation gameNavigation, ConfigsProviderService configsProvider,
+        public GameplaySessionController(GameplayInputSceneArgs sceneArgs, ConfigsProviderService configsProvider,
             PlayerProgressService playerProgress, WalletService wallet, InputService inputService,
-            MoleGameService moleGameService, LevelData levelData)
+            MoleGameService moleGameService, LevelData levelData,  GameNavigation gameNavigation)
         {
-            _gameNavigation = gameNavigation;
+            _sceneArgs = sceneArgs;
             _configsProvider = configsProvider;
             _playerProgress = playerProgress;
             _wallet = wallet;
             _inputService = inputService;
             _moleGameService = moleGameService;
             _levelData = levelData;
+            _gameNavigation = gameNavigation;
         }
 
         public void Start()
         {
-            _level = _gameNavigation.GameplayLevel;
+            _level = _sceneArgs.Level;
             LevelConditions conditions = _configsProvider.GetConfig<MapDataConfig>().GetLevel(_level);
 
             _levelData.OnFinished += Finish;

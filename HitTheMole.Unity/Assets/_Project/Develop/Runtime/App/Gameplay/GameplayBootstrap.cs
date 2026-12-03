@@ -1,25 +1,40 @@
 using System.Threading;
+using _Project.Develop.Runtime._Project.Develop.Runtime.App.Gameplay;
+using _Project.Develop.Runtime.Infrastructure.Flow;
+using _Project.Develop.Runtime.Infrastructure.SceneTransitions;
 using Cysharp.Threading.Tasks;
 
 namespace _Project.Develop.Runtime.App.Gameplay
 {
-    internal sealed class GameplayBootstrap
+    internal sealed class GameplayBootstrap : ISceneBootstrap
     {
-        private readonly GameFieldInitializer _gameFieldInitializer;
+        private const string FLOW_NAME = "Gameplay startup";
+        
+        private readonly LoadHoleAndMoleStep _loadHoleAndMoleStep;
         private readonly GameplaySessionController _session;
+        private readonly FlowRunner _runner;
+        private readonly GameplayStartupSteps _startupSteps;
+        private readonly FlowProgressLog _progressLog;
 
-        public GameplayBootstrap(GameFieldInitializer gameFieldInitializer, GameplaySessionController session)
+        public GameplayBootstrap(LoadHoleAndMoleStep loadHoleAndMoleStep, GameplaySessionController session, 
+            FlowRunner flowRunner,
+            GameplayStartupSteps startupSteps, 
+            FlowProgressLog progressLog)
         {
-            _gameFieldInitializer = gameFieldInitializer;
+            _loadHoleAndMoleStep = loadHoleAndMoleStep;
             _session = session;
+            _runner = flowRunner;
+            _startupSteps = startupSteps;
+            _progressLog = progressLog;
         }
 
-        public async UniTask PrepareAndStartAsync(CancellationToken token)
+        public async UniTask InitializeAsync(IFlowProgress progress, CancellationToken cancellationToken)
         {
-            token.ThrowIfCancellationRequested();
-            await _gameFieldInitializer.InitializeAsync(new HoleAndMoleLoadProgressLog(), token);
-            token.ThrowIfCancellationRequested();
+            await _runner.RunAsync(FLOW_NAME, _startupSteps.Build(),  progress, cancellationToken);
+        }
 
+        public void Run()
+        {
             _session.Start();
         }
     }

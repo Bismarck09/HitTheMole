@@ -1,7 +1,10 @@
 using System;
 using _Project.Develop.Runtime.App.Gameplay;
+using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Infrastructure.Flow;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
+using _Project.Develop.Runtime.Infrastructure.SceneTransitions;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer;
@@ -12,18 +15,20 @@ namespace _Project.Develop.Runtime.App.Navigation
 {
     public sealed class GameNavigation
     {
-        private readonly SceneService _sceneService;
+        private readonly GameTransitionService _transitionService;
         private readonly ConfigsProviderService _configsProviderService;
+        private readonly FlowProgressLog _progressLog;
 
         private GameNavigationConfig _config;
-        private bool _isLeaving;
 
-        public int GameplayLevel { get; private set; }
-
-        public GameNavigation(SceneService sceneService, ConfigsProviderService configsProviderService)
+        public GameNavigation(
+            GameTransitionService transitionService,
+            ConfigsProviderService configsProviderService,
+            FlowProgressLog progressLog)
         {
-            _sceneService = sceneService;
+            _transitionService = transitionService;
             _configsProviderService = configsProviderService;
+            _progressLog = progressLog;
         }
 
         private GameNavigationConfig Config
@@ -36,43 +41,17 @@ namespace _Project.Develop.Runtime.App.Navigation
                 return _config;
             }
         }
-  
-        public void OpenMainMenu() => SwitchTo(Config.MainMenuSceneKey, null).Forget();
 
-        public void OpenGameplay(int level) =>
-            SwitchTo(Config.GameplaySceneKey, new GameplayInputSceneArgs(level)).Forget();
+        public void OpenMainMenu() => SwitchTo(Config.MainMenuSceneKey, null);
 
-        private async UniTask SwitchTo(string sceneKey, GameplayInputSceneArgs args)
+        public void OpenGameplay(int levelNumber) =>
+            SwitchTo(Config.GameplaySceneKey, new GameplayInputSceneArgs(levelNumber));
+
+        private void SwitchTo(string sceneKey, IInputSceneArgs sceneArgs)
         {
-            if (_isLeaving)
-                return;
-
-            _isLeaving = true;
-
-            try
-            {
-                var token = Application.exitCancellationToken;
-                token.ThrowIfCancellationRequested();
-
-                Scene scene = await _sceneService.SwitchToAsync(sceneKey, token, args);
-                token.ThrowIfCancellationRequested();
-
-                if (args == null)
-                    return;
-
-                LifetimeScope scope = LifetimeScope.Find<GameplayLifetimeScope>(scene);
-
-                if (scope == null || scope.Container == null)
-                    throw new InvalidOperationException($"Скоп геймплея не найден в сцене '{scene.name}'.");
-
-                GameplayLevel = args.Level;
-                GameplayBootstrap bootstrap = scope.Container.Resolve<GameplayBootstrap>();
-                await bootstrap.PrepareAndStartAsync(scope.destroyCancellationToken);
-            }
-            finally
-            {
-                _isLeaving = false;
-            }
+            _transitionService
+                .SwitchToAsync(sceneKey, sceneArgs, _progressLog, Application.exitCancellationToken)
+                .Forget();
         }
     }
 }

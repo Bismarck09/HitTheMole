@@ -4,36 +4,37 @@ using System.Threading;
 using _Project.Develop.Runtime;
 using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Infrastructure.Flow;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-internal sealed class GameFieldInitializer
+internal sealed class LoadHoleAndMoleStep : IFlowStep
 {
     private readonly GameFieldFactory _gameFieldFactory;
     private readonly MapDataConfig _mapDataConfig;
     private readonly MoleHoleRepository _repository;
-    private readonly GameNavigation _gameNavigation;
+    private readonly GameplayInputSceneArgs  _sceneArgs;
 
-    public GameFieldInitializer(GameFieldFactory gameFieldFactory, ConfigsProviderService configsProviderService,
-        MoleHoleRepository repository, GameNavigation gameNavigation)
+    public string Name { get; } = "Load Hole and Mole";
+    
+    public LoadHoleAndMoleStep(GameFieldFactory gameFieldFactory, ConfigsProviderService configsProviderService,
+        MoleHoleRepository repository, GameplayInputSceneArgs sceneArgs)
     {
         _gameFieldFactory = gameFieldFactory;
         _mapDataConfig = configsProviderService.GetConfig<MapDataConfig>();
         _repository = repository;
-        _gameNavigation = gameNavigation;
+        _sceneArgs = sceneArgs;
     }
 
-    public async UniTask InitializeAsync(IProgress<HoleAndMoleLoadProgress> progress, CancellationToken token)
+
+    public async UniTask ExecuteAsync(IFlowProgress progress, CancellationToken cancellationToken)
     {
-        LevelConditions conditions = _mapDataConfig.GetLevel(_gameNavigation.GameplayLevel);
+        progress.SetStage("Creating Hole and Mole");
+        
+        LevelConditions conditions = _mapDataConfig.GetLevel(_sceneArgs.Level);
         HoleField field = _gameFieldFactory.Create(_mapDataConfig.Field, Vector3.zero, Quaternion.identity);
         int rows = conditions.Rows;
         int columns = conditions.Columns;
-        
-        int total =  rows * columns;
-
-        int created = 0;
-        progress?.Report(new HoleAndMoleLoadProgress(created, total));
 
         for (int row = 0; row < rows; row++)
         {
@@ -41,14 +42,12 @@ internal sealed class GameFieldInitializer
             {
                 Vector3 position = field.GetHolePosition(row, column, rows, columns);
                 CreateHoleWithMole(field, position, row * columns + column + 1);
-                await UniTask.NextFrame(token);
                 
-                created++;
-                progress?.Report(new HoleAndMoleLoadProgress(created, total));
+                await UniTask.NextFrame(cancellationToken);
             }
         }
     }
-
+    
     private void CreateHoleWithMole(HoleField field, Vector3 localPosition, int number)
     {
         Transform hole = _gameFieldFactory.Create(field.HolePrefab, field.transform, localPosition);
