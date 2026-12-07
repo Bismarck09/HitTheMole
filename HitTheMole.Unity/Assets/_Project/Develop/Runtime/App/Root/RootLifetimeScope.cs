@@ -1,14 +1,21 @@
 using System;
 using System.Collections.Generic;
 using _Project.Develop.Runtime.App.Navigation;
+using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ApplicationStatus;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService.ConfigLoader;
+using _Project.Develop.Runtime.Infrastructure.DataProviders;
 using _Project.Develop.Runtime.Infrastructure.Flow;
+using _Project.Develop.Runtime.Infrastructure.Keys;
+using _Project.Develop.Runtime.Infrastructure.Repository;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
 using _Project.Develop.Runtime.Infrastructure.SceneTransitions;
+using _Project.Develop.Runtime.Infrastructure.Serializer;
+using _Project.Develop.Runtime.Infrastructure.Serializer.Migrations;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
+using _Project.Develop.Runtime.Meta.SaveData;
 using UnityEngine.SceneManagement;
 using VContainer;
 using VContainer.Unity;
@@ -24,6 +31,7 @@ namespace _Project.Develop.Runtime.App.Root
             InstallFlow(builder);
             InstallSceneLoading(builder);
             InstallNavigation(builder);
+            InstallSaveLoad(builder);
             InstallConfigs(builder);
             InstallMeta(builder);
             InstallApplicationStatus(builder);
@@ -47,14 +55,12 @@ namespace _Project.Develop.Runtime.App.Root
             builder.RegisterComponentOnNewGameObject<ApplicationLifecycleNotifier>(Lifetime.Singleton)
                 .DontDestroyOnLoad()
                 .As<IApplicationLifecycleNotifier>();
-
-            builder.RegisterEntryPoint<ApplicationLifecycleLog>();
         }
 
         private void InstallMeta(IContainerBuilder builder)
         {
-            builder.Register<WalletService>(Lifetime.Singleton);
-            builder.Register<PlayerProgressService>(Lifetime.Singleton);
+            builder.Register<WalletService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<PlayerProgressService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
 
         private void InstallConfigs(IContainerBuilder builder)
@@ -73,6 +79,23 @@ namespace _Project.Develop.Runtime.App.Root
         {
             builder.Register<FlowRunner>(Lifetime.Singleton);
             builder.Register<FlowProgressLog>(Lifetime.Singleton);
+        }
+
+        private void InstallSaveLoad(IContainerBuilder builder)
+        {
+            builder.Register<ISaveKeyProvider, SaveKeyProvider>(Lifetime.Singleton)
+                .WithParameter<IReadOnlyDictionary<Type, string>>(new Dictionary<Type, string>
+                {
+                    [typeof(PlayerData)] = "PlayerData"
+                });
+
+            builder.Register<ISaveMigrator, SaveMigrator>(Lifetime.Singleton);
+            builder.Register<ISaveSerializer,  JsonSaveSerializer>(Lifetime.Singleton);
+            builder.Register<IDataRepository, LocalDataRepository>(Lifetime.Singleton);
+            builder.Register<SaveLoadService>(Lifetime.Singleton);
+            builder.Register<DataProvider<PlayerData>>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+
+            builder.RegisterEntryPoint<SaveAllDataOnAppLifecycle>();
         }
     }
 }

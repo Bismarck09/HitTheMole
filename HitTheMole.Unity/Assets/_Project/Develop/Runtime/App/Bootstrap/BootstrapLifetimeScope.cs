@@ -15,6 +15,7 @@ namespace _Project.Develop.Runtime.App.Bootstrap
 
             builder.Register<LoadConfigsStep>(Lifetime.Transient);
             builder.Register<GrantStartingGoldStep>(Lifetime.Transient);
+            builder.Register<LoadPlayerDataStep>(Lifetime.Transient);
         }
     }
 }

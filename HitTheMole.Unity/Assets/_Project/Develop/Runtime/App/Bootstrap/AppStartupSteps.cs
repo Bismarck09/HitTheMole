@@ -17,6 +17,7 @@ namespace _Project.Develop.Runtime.App.Bootstrap
         {
             new FlowStep(_factory.Create<LoadConfigsStep>(), 2f),
             new FlowStep(_factory.Create<GrantStartingGoldStep>(), 1),
+            new FlowStep(_factory.Create<LoadPlayerDataStep>())
         };
     }
 }

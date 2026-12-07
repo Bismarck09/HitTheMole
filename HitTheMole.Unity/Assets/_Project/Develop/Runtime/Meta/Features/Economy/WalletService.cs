@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
+using _Project.Develop.Runtime.Infrastructure.DataProviders;
+using _Project.Develop.Runtime.Meta.SaveData;
+using UnityEngine;
 
 namespace _Project.Develop.Runtime.Meta.Features.Economy
 {
-    public sealed class WalletService
+    public sealed class WalletService : IDataHandler<PlayerData>
     {
         private readonly Dictionary<CurrencyId, int> _amounts = new();
 
         public WalletService()
         {
-            foreach (CurrencyId currency in Enum.GetValues(typeof(CurrencyId)))
-                _amounts[currency] = 0;
+            ResetAmounts();
         }
 
         public int Get(CurrencyId currency) => _amounts[currency];
@@ -49,6 +51,32 @@ namespace _Project.Develop.Runtime.Meta.Features.Economy
         {
             if (amount <= 0)
                 throw new ArgumentOutOfRangeException(nameof(amount), "Amount must be positive");
+        }
+
+        public void ReadFrom(PlayerData data)
+        {
+            ResetAmounts();
+            
+            WalletData wallet = data.Wallet ?? new WalletData();
+            
+            foreach (KeyValuePair<CurrencyId, int> saved in wallet.Amounts)
+                _amounts[saved.Key] = Mathf.Max(0, saved.Value);
+        }
+
+        public void WriteTo(PlayerData data)
+        {
+            WalletData wallet = new WalletData();
+
+            foreach (KeyValuePair<CurrencyId, int> amount in _amounts)
+                wallet.Amounts[amount.Key] = amount.Value;
+
+            data.Wallet = wallet;
+        }
+        
+        private void ResetAmounts()
+        {
+            foreach (CurrencyId currency in Enum.GetValues(typeof(CurrencyId)))
+                _amounts[currency] = 0;
         }
     }
 }

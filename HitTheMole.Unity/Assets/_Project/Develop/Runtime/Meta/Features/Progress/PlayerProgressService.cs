@@ -1,8 +1,10 @@
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Infrastructure.DataProviders;
+using _Project.Develop.Runtime.Meta.SaveData;
 
 namespace _Project.Develop.Runtime.Meta.Features.Progress
 {
-    public sealed class PlayerProgressService
+    public sealed class PlayerProgressService : IDataHandler<PlayerData>
     {
         private readonly ConfigsProviderService _configsProvider;
         private int _highestUnlockedLevel = 1;
@@ -21,5 +23,13 @@ namespace _Project.Develop.Runtime.Meta.Features.Progress
             if (completedLevel == _highestUnlockedLevel && completedLevel < LevelCount)
                 _highestUnlockedLevel++;
         }
+
+        public void ReadFrom(PlayerData data)
+        {
+            ProgressData progress = data.Progress ?? new ProgressData();
+            _highestUnlockedLevel = progress.CurrentLevel;
+        }
+
+        public void WriteTo(PlayerData data) => data.Progress = new ProgressData { CurrentLevel = _highestUnlockedLevel };
     }
 }
