@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.DataProviders;
 using _Project.Develop.Runtime.Meta.SaveData;
 using UnityEngine;
@@ -9,10 +10,13 @@ namespace _Project.Develop.Runtime.Meta.Features.Economy
     public sealed class WalletService : IDataHandler<PlayerData>
     {
         private readonly Dictionary<CurrencyId, int> _amounts = new();
+        private readonly ConfigsProviderService _providerService;
 
-        public WalletService()
+        public WalletService(ConfigsProviderService providerService)
         {
             ResetAmounts();
+            
+            _providerService = providerService;
         }
 
         public int Get(CurrencyId currency) => _amounts[currency];
@@ -56,8 +60,8 @@ namespace _Project.Develop.Runtime.Meta.Features.Economy
         public void ReadFrom(PlayerData data)
         {
             ResetAmounts();
-            
-            WalletData wallet = data.Wallet ?? new WalletData();
+
+            WalletData wallet = data.Wallet ?? InitializeAmounts();
             
             foreach (KeyValuePair<CurrencyId, int> saved in wallet.Amounts)
                 _amounts[saved.Key] = Mathf.Max(0, saved.Value);
@@ -77,6 +81,16 @@ namespace _Project.Develop.Runtime.Meta.Features.Economy
         {
             foreach (CurrencyId currency in Enum.GetValues(typeof(CurrencyId)))
                 _amounts[currency] = 0;
+        }
+
+        private WalletData InitializeAmounts()
+        {
+            WalletData wallet = new WalletData();
+            
+            int startingGold = _providerService.GetConfig<MapDataConfig>().StartingGold;
+            Add(CurrencyId.Gold, startingGold);
+            
+            return wallet;
         }
     }
 }

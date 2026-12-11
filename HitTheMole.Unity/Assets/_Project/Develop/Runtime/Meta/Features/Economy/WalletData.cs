@@ -4,6 +4,6 @@ namespace _Project.Develop.Runtime.Meta.Features.Economy
 {
     public class WalletData
     {
-        public Dictionary<CurrencyId, int> Amounts = new Dictionary<CurrencyId, int>();
+        public Dictionary<CurrencyId, int> Amounts = new();
     }
 }
