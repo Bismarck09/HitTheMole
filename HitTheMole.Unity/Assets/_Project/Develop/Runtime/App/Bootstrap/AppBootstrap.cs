@@ -4,6 +4,7 @@ using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.Flow;
+using _Project.Develop.Runtime.Infrastructure.LoadingScreen;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -21,19 +22,22 @@ namespace _Project.Develop.Runtime.App.Bootstrap
         private readonly WalletService _wallet;
         private readonly FlowRunner _runner;
         private readonly AppStartupSteps _startupSteps;
-        private readonly FlowProgressLog _progressLog;
+        private readonly LoadingScreenModel _loadingScreenModel;
+        private readonly ILoadingScreen _loadingScreen;
 
         public AppBootstrap(ConfigsProviderService configsProviderService, GameNavigation gameNavigation, WalletService wallet,
             FlowRunner runner,
             AppStartupSteps startupSteps,
-            FlowProgressLog progressLog)
+            LoadingScreenModel loadingScreenModel,
+            ILoadingScreen loadingScreen)
         {
             _configsProviderService = configsProviderService;
             _gameNavigation = gameNavigation;
             _wallet = wallet;
             _runner = runner;
             _startupSteps = startupSteps;
-            _progressLog = progressLog;
+            _loadingScreenModel = loadingScreenModel;
+            _loadingScreen = loadingScreen;
         }
 
         public async UniTask StartAsync(CancellationToken token)
@@ -52,10 +56,10 @@ namespace _Project.Develop.Runtime.App.Bootstrap
         {
             SetupApp();
 
-            await _runner.RunAsync(FLOW_NAME, _startupSteps.Build(), _progressLog, token);
+            await _runner.RunAsync(FLOW_NAME, _startupSteps.Build(), _loadingScreenModel, token);
 
             _gameNavigation.OpenMainMenu();
-            
+            await _loadingScreen.HideAsync(token);
         }
 
         private void SetupApp()

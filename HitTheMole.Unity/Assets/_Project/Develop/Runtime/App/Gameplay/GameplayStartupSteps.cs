@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using _Project.Develop.Runtime.App.Bootstrap.StartupSteps;
+using _Project.Develop.Runtime.App.Gameplay.StartupSteps;
 using _Project.Develop.Runtime.Infrastructure.Flow;
 
 namespace _Project.Develop.Runtime._Project.Develop.Runtime.App.Gameplay
@@ -16,6 +17,7 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.App.Gameplay
         public IReadOnlyList<FlowStep> Build() => new[]
         {
             new FlowStep(_factory.Create<LoadHoleAndMoleStep>(), 1f),
+            new FlowStep(_factory.Create<ActivateGameplayUIStep>(), 0.5f)
         };
     }
 }

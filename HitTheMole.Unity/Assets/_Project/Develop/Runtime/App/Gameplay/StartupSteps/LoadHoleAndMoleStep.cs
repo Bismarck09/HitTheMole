@@ -1,8 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Threading;
 using _Project.Develop.Runtime;
-using _Project.Develop.Runtime.App.Navigation;
+using _Project.Develop.Runtime._Project.Develop.Runtime.App.Content;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.Flow;
 using Cysharp.Threading.Tasks;
@@ -11,6 +9,7 @@ using UnityEngine;
 internal sealed class LoadHoleAndMoleStep : IFlowStep
 {
     private readonly GameFieldFactory _gameFieldFactory;
+    private readonly LevelsCatalog _levelsCatalog;
     private readonly MapDataConfig _mapDataConfig;
     private readonly MoleHoleRepository _repository;
     private readonly GameplayInputSceneArgs  _sceneArgs;
@@ -20,8 +19,10 @@ internal sealed class LoadHoleAndMoleStep : IFlowStep
     public LoadHoleAndMoleStep(GameFieldFactory gameFieldFactory, ConfigsProviderService configsProviderService,
         MoleHoleRepository repository, GameplayInputSceneArgs sceneArgs)
     {
-        _gameFieldFactory = gameFieldFactory;
+        _levelsCatalog = configsProviderService.GetConfig<LevelsCatalog>();
         _mapDataConfig = configsProviderService.GetConfig<MapDataConfig>();
+        
+        _gameFieldFactory = gameFieldFactory;
         _repository = repository;
         _sceneArgs = sceneArgs;
     }
@@ -31,10 +32,10 @@ internal sealed class LoadHoleAndMoleStep : IFlowStep
     {
         progress.SetStage("Creating Hole and Mole");
         
-        LevelConditions conditions = _mapDataConfig.GetLevel(_sceneArgs.Level);
+        LevelDefinition definition = _levelsCatalog.Levels[_sceneArgs.Level - 1];
         HoleField field = _gameFieldFactory.Create(_mapDataConfig.Field, Vector3.zero, Quaternion.identity);
-        int rows = conditions.Rows;
-        int columns = conditions.Columns;
+        int rows = definition.Rows;
+        int columns = definition.Columns;
 
         for (int row = 0; row < rows; row++)
         {

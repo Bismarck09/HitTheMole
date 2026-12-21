@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using _Project.Develop.Runtime.Infrastructure.Flow;
+using _Project.Develop.Runtime.Infrastructure.LoadingScreen;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -16,13 +17,17 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneTransitions
         // Временно: подпись без локализации — ключ придёт дальше
         private const string TRANSITION_STAGE_TEXT = "Loading...";
 
-        private readonly SceneService _scenesService;
+        private readonly ScenesService _scenesService;
+        private readonly ILoadingScreen _loadingScreen;
 
         private bool _isRunning;
 
-        public GameTransitionService(SceneService scenesService)
+        public GameTransitionService(
+            ScenesService scenesService,
+            ILoadingScreen loadingScreen)
         {
             _scenesService = scenesService;
+            _loadingScreen = loadingScreen;
         }
 
         public async UniTask SwitchToAsync(
@@ -42,6 +47,7 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneTransitions
 
             try
             {
+                await _loadingScreen.ShowAsync(cancellationToken);
                 progress.SetStage(TRANSITION_STAGE_TEXT);
                 progress.Report(0f);
 
@@ -54,6 +60,7 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneTransitions
             finally
             {
                 _isRunning = false;
+                await _loadingScreen.HideAsync(cancellationToken);
             }
 
             bootstrap.Run();

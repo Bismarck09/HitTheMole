@@ -1,6 +1,6 @@
 using UnityEngine.InputSystem;
 
-internal sealed class InputService
+public sealed class InputService
 {
     private static readonly Key[] NumberKeys =
     {

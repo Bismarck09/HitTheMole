@@ -1,73 +1,72 @@
 using System;
+using _Project.Develop.Runtime._Project.Develop.Runtime.App.Content;
+using _Project.Develop.Runtime.Utils.Reactive;
 
-internal sealed class LevelData : IDisposable
+namespace _Project.Develop.Runtime._Project.Develop.Runtime.Gameplay.Features.Level
 {
-    private readonly MoleGameService _moleGameService;
-
-    private LevelConditions _conditions;
-    private int _points;
-
-    public int AccumulatedGold { get; private set; }
-    public int Health { get; private set; }
-    public bool IsFinished { get; private set; }
-    public bool IsWon { get; private set; }
-
-    public event Action OnFinished;
-
-    public LevelData(MoleGameService moleGameService)
+    public class LevelData : IDisposable
     {
-        _moleGameService = moleGameService;
-    }
+        private readonly MoleGameService _moleGameService;
+        private readonly ReactiveProperty<int> _points = new();
+        private readonly ReactiveProperty<int> _health = new();
 
-    public void Initialize(LevelConditions conditions)
-    {
-        _conditions = conditions;
-        Health = conditions.Health;
+        private LevelDefinition _definition;
 
-        _moleGameService.OnMoleHitted += HitMole;
-        _moleGameService.OnMoleMissed += MissMole;
-    }
+        public IReadOnlyReactiveProperty<int> Points => _points;
+        public IReadOnlyReactiveProperty<int> RemainingHealth => _health;
+        public int RequiredPoints => _definition.CountPointsRequiredToWin;
+        public int Health => _health.Value;
+        public int AccumulatedGold { get; private set; }
+        public bool IsFinished { get; private set; }
+        public bool IsWon { get; private set; }
 
-    public void Dispose()
-    {
-        _moleGameService.OnMoleHitted -= HitMole;
-        _moleGameService.OnMoleMissed -= MissMole;
-    }
+        public event Action OnFinished;
 
-    private void HitMole()
-    {
-        _points++;
-        AccumulatedGold += _conditions.GoldPerClick;
-
-        DebugProgress();
-
-        if (_points >= _conditions.CountPointsRequiredToWin)
-            Finish(true);
-    }
-
-    private void MissMole()
-    {
-        Health--;
-
-        DebugProgress();
-
-        if (Health == 0)
+        public LevelData(MoleGameService moleGameService)
         {
-            AccumulatedGold = 0;
-            Finish(false);
+            _moleGameService = moleGameService;
         }
-    }
 
-    private void Finish(bool isWon)
-    {
-        IsWon = isWon;
-        IsFinished = true;
+        public void Initialize(LevelDefinition definition)
+        {
+            _definition = definition;
+            _health.Value = definition.Health;
 
-        OnFinished?.Invoke();
-    }
+            _moleGameService.OnMoleHitted += HitMole;
+            _moleGameService.OnMoleMissed += MissMole;
+        }
 
-    private void DebugProgress()
-    {
-        UnityEngine.Debug.Log($"Попадания: {_points}/{_conditions.CountPointsRequiredToWin}, жизни: {Health}, золото за забег: {AccumulatedGold}");
+        public void Dispose()
+        {
+            _moleGameService.OnMoleHitted -= HitMole;
+            _moleGameService.OnMoleMissed -= MissMole;
+        }
+
+        private void HitMole()
+        {
+            AccumulatedGold += _definition.GoldPerClick;
+            _points.Value++;
+
+            if (_points.Value >= RequiredPoints)
+                Finish(true);
+        }
+
+        private void MissMole()
+        {
+            _health.Value--;
+
+            if (Health == 0)
+            {
+                AccumulatedGold = 0;
+                Finish(false);
+            }
+        }
+
+        private void Finish(bool isWon)
+        {
+            IsWon = isWon;
+            IsFinished = true;
+            OnFinished?.Invoke();
+        }
     }
 }

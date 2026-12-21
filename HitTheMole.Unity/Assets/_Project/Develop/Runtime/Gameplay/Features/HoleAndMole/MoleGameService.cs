@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
+using _Project.Develop.Runtime._Project.Develop.Runtime.App.Content;
 using UnityEngine;
 using VContainer.Unity;
 using Random = UnityEngine.Random;
 
-internal sealed class MoleGameService : ITickable
+public sealed class MoleGameService : ITickable
 {
     private readonly MoleHoleRepository _repository;
     private readonly InputService _inputService;
     private readonly List<MoleData> _freeMoles = new();
 
-    private LevelConditions _conditions;
+    private LevelDefinition _definition;
     private bool _isRunning;
     private float _nextPopUp;
 
@@ -23,10 +24,10 @@ internal sealed class MoleGameService : ITickable
         _inputService = inputService;
     }
 
-    public void Start(LevelConditions conditions)
+    public void Start(LevelDefinition definition)
     {
-        _conditions = conditions;
-        _nextPopUp = Time.time + conditions.PopUpInterval;
+        _definition = definition;
+        _nextPopUp = Time.time + _definition.PopUpInterval;
         _isRunning = true;
     }
 
@@ -66,7 +67,7 @@ internal sealed class MoleGameService : ITickable
 
         if (_isRunning && time >= _nextPopUp)
         {
-            _nextPopUp = time + _conditions.PopUpInterval;
+            _nextPopUp = time + _definition.PopUpInterval;
             LiftMole(time);
         }
     }
@@ -84,6 +85,6 @@ internal sealed class MoleGameService : ITickable
         }
 
         if (_freeMoles.Count > 0)
-            _freeMoles[Random.Range(0, _freeMoles.Count)].Show(time + _conditions.PopUpDuration);
+            _freeMoles[Random.Range(0, _freeMoles.Count)].Show(time + _definition.PopUpDuration);
     }
 }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-internal sealed class MoleHoleRepository
+public sealed class MoleHoleRepository
 {
     private readonly List<MoleData> _moles = new();
 

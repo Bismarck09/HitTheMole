@@ -1,3 +1,4 @@
+using _Project.Develop.Runtime._Project.Develop.Runtime.App.Content;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.DataProviders;
 using _Project.Develop.Runtime.Meta.SaveData;
@@ -14,7 +15,7 @@ namespace _Project.Develop.Runtime.Meta.Features.Progress
             _configsProvider = configsProvider;
         }
 
-        public int LevelCount => _configsProvider.GetConfig<MapDataConfig>().LevelCount;
+        public int LevelCount => _configsProvider.GetConfig<LevelsCatalog>().Levels.Count;
 
         public bool IsUnlocked(int level) => level >= 1 && level <= _highestUnlockedLevel && level <= LevelCount;
 

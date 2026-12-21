@@ -6,7 +6,9 @@
         "_Project.Utils",
         "VContainer",
         "Unity.InputSystem",
-        "UniTask"
+        "UniTask",
+        "PrimeTween.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

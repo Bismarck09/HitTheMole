@@ -48,3 +48,4 @@ MonoBehaviour:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
+  _uiRootPrefab: {fileID: 66669221899819274, guid: d1bd5abbc9f703c4e9bab705e5a1903e, type: 3}

@@ -3,6 +3,7 @@ using _Project.Develop.Runtime.App.Gameplay;
 using _Project.Develop.Runtime.Infrastructure;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
 using _Project.Develop.Runtime.Infrastructure.Flow;
+using _Project.Develop.Runtime.Infrastructure.LoadingScreen;
 using _Project.Develop.Runtime.Infrastructure.SceneManagement;
 using _Project.Develop.Runtime.Infrastructure.SceneTransitions;
 using Cysharp.Threading.Tasks;
@@ -17,18 +18,18 @@ namespace _Project.Develop.Runtime.App.Navigation
     {
         private readonly GameTransitionService _transitionService;
         private readonly ConfigsProviderService _configsProviderService;
-        private readonly FlowProgressLog _progressLog;
+        private readonly LoadingScreenModel _loadingScreenModel;
 
         private GameNavigationConfig _config;
 
         public GameNavigation(
             GameTransitionService transitionService,
             ConfigsProviderService configsProviderService,
-            FlowProgressLog progressLog)
+            LoadingScreenModel loadingScreenModel)
         {
             _transitionService = transitionService;
             _configsProviderService = configsProviderService;
-            _progressLog = progressLog;
+            _loadingScreenModel = loadingScreenModel;
         }
 
         private GameNavigationConfig Config
@@ -50,7 +51,7 @@ namespace _Project.Develop.Runtime.App.Navigation
         private void SwitchTo(string sceneKey, IInputSceneArgs sceneArgs)
         {
             _transitionService
-                .SwitchToAsync(sceneKey, sceneArgs, _progressLog, Application.exitCancellationToken)
+                .SwitchToAsync(sceneKey, sceneArgs, _loadingScreenModel, Application.exitCancellationToken)
                 .Forget();
         }
     }

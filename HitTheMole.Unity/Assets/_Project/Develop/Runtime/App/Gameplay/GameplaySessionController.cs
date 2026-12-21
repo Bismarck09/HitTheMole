@@ -1,92 +1,66 @@
 using System;
-using _Project.Develop.Runtime.App.Navigation;
-using _Project.Develop.Runtime.Infrastructure;
+using _Project.Develop.Runtime._Project.Develop.Runtime.App.Content;
+using _Project.Develop.Runtime._Project.Develop.Runtime.Gameplay.Features.Level;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
+using _Project.Develop.Runtime.Infrastructure.DataProviders;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
-using UnityEngine;
-using UnityEngine.InputSystem;
-using VContainer.Unity;
+using _Project.Develop.Runtime.Meta.SaveData;
+using Cysharp.Threading.Tasks;
 
 namespace _Project.Develop.Runtime.App.Gameplay
 {
-    internal sealed class GameplaySessionController : ITickable, IDisposable
+    internal sealed class GameplaySessionController : IDisposable
     {
-        private readonly GameplayInputSceneArgs _sceneArgs;
-        private readonly ConfigsProviderService _configsProvider;
+        private readonly GameplayInputSceneArgs _args;
+        private readonly ConfigsProviderService _configs;
         private readonly PlayerProgressService _playerProgress;
         private readonly WalletService _wallet;
-        private readonly InputService _inputService;
-        private readonly MoleGameService _moleGameService;
+        private readonly MoleGameService _moles;
         private readonly LevelData _levelData;
-        private readonly GameNavigation _gameNavigation;
+        private readonly DataProvider<PlayerData> _playerData;
 
-        private int _level;
+        private LevelDefinition _definition;
 
-        public GameplaySessionController(GameplayInputSceneArgs sceneArgs, ConfigsProviderService configsProvider,
-            PlayerProgressService playerProgress, WalletService wallet, InputService inputService,
-            MoleGameService moleGameService, LevelData levelData,  GameNavigation gameNavigation)
+        public GameplaySessionController(GameplayInputSceneArgs args, ConfigsProviderService configs,
+            PlayerProgressService playerProgress, WalletService wallet, MoleGameService moles,
+            LevelData levelData, DataProvider<PlayerData> playerData)
         {
-            _sceneArgs = sceneArgs;
-            _configsProvider = configsProvider;
+            _args = args;
+            _configs = configs;
             _playerProgress = playerProgress;
             _wallet = wallet;
-            _inputService = inputService;
-            _moleGameService = moleGameService;
+            _moles = moles;
             _levelData = levelData;
-            _gameNavigation = gameNavigation;
+            _playerData = playerData;
         }
 
-        public void Start()
+        public void Prepare()
         {
-            _level = _sceneArgs.Level;
-            LevelConditions conditions = _configsProvider.GetConfig<MapDataConfig>().GetLevel(_level);
-
+            _definition = _configs.GetConfig<LevelsCatalog>().Levels[_args.Level - 1];
+            _levelData.Initialize(_definition);
             _levelData.OnFinished += Finish;
-            _levelData.Initialize(conditions);
-            _moleGameService.Start(conditions);
-
-            Debug.Log($"Уровень {_level}. Цель — {conditions.CountPointsRequiredToWin}, жизней — {conditions.Health}.");
         }
 
-        public void Tick()
-        {
-            if (_levelData.IsFinished == false)
-                return;
+        public void Start() => _moles.Start(_definition);
 
-            if (_inputService.IsPressed(Key.Space))
-            {
-                if (_levelData.IsWon)
-                    _gameNavigation.OpenMainMenu();
-                else
-                    _gameNavigation.OpenGameplay(_level);
-            }
-            else if (_levelData.IsWon == false && _inputService.IsPressed(Key.Escape))
-                _gameNavigation.OpenMainMenu();
-        }
-
-        public void Dispose()
-        {
-            _levelData.OnFinished -= Finish;
-        }
+        public void Dispose() => _levelData.OnFinished -= Finish;
 
         private void Finish()
         {
-            _moleGameService.Stop();
+            _moles.Stop();
 
             if (_levelData.IsWon)
-            {
-                if (_levelData.AccumulatedGold > 0)
-                    _wallet.Add(CurrencyId.Gold, _levelData.AccumulatedGold);
+                ApplyVictoryAsync().Forget();
+        }
 
-                _playerProgress.CompleteLevel(_level);
+        private async UniTask ApplyVictoryAsync()
+        {
+            if (_levelData.AccumulatedGold > 0)
+                _wallet.Add(CurrencyId.Gold, _levelData.AccumulatedGold);
 
-                Debug.Log($"Победа! Получено золота: {_levelData.AccumulatedGold}. Space — главное меню.");
-            }
-            else
-            {
-                Debug.Log("Поражение! Золото за забег потеряно. Space — повторить уровень, Escape — главное меню.");
-            }
+            _playerProgress.CompleteLevel(_args.Level);
+            await _playerData.SaveAsync();
         }
     }
 }
