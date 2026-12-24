@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using _Project.Develop.Runtime._Project.Develop.Runtime.App.Content;
 using _Project.Develop.Runtime._Project.Develop.Runtime.Presentation;
-using _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Economy.Configs;
 using _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Global;
 using _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Global.LoadingScreen;
+using _Project.Develop.Runtime.App.Content;
 using _Project.Develop.Runtime.App.Navigation;
 using _Project.Develop.Runtime.Infrastructure;
+using _Project.Develop.Runtime.Infrastructure._Project.Develop.Runtime.Infrastructure.SceneManagement;
 using _Project.Develop.Runtime.Infrastructure.ApplicationStatus;
 using _Project.Develop.Runtime.Infrastructure.AssetsLoader;
 using _Project.Develop.Runtime.Infrastructure.ConfigsService;
@@ -23,9 +23,9 @@ using _Project.Develop.Runtime.Infrastructure.Serializer.Migrations;
 using _Project.Develop.Runtime.Meta.Features.Economy;
 using _Project.Develop.Runtime.Meta.Features.Progress;
 using _Project.Develop.Runtime.Meta.SaveData;
+using _Project.Develop.Runtime.Presentation.Economy.Configs;
 using _Project.Develop.Runtime.Presentation.Popups;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using VContainer;
 using VContainer.Unity;
 
@@ -33,7 +33,7 @@ namespace _Project.Develop.Runtime.App.Root
 {
     public class RootLifetimeScope : LifetimeScope
     {
-        private const string _bufferSceneKey = "Empty";
+        private const string _bufferSceneKey = "scene/empty";
 
         [SerializeField] private UIRoot _uiRootPrefab;
         
@@ -54,7 +54,7 @@ namespace _Project.Develop.Runtime.App.Root
 
         private void InstallSceneLoading(IContainerBuilder builder)
         {
-            builder.Register<ISceneLoader, BuiltInSceneLoader>(Lifetime.Singleton);
+            builder.Register<ISceneLoader, AddressablesSceneLoader>(Lifetime.Singleton);
             builder.Register<ScenesService>(Lifetime.Singleton).WithParameter("bufferSceneKey", _bufferSceneKey);
         }
 
@@ -73,7 +73,7 @@ namespace _Project.Develop.Runtime.App.Root
 
         private void InstallAssets(IContainerBuilder builder)
         {
-            builder.Register<IAssetsLoader, ResourcesAssetsLoader>(Lifetime.Singleton);
+            builder.Register<IAssetsLoader, AddressablesAssetsLoader>(Lifetime.Singleton);
         }
 
         private void InstallMeta(IContainerBuilder builder)
@@ -85,15 +85,11 @@ namespace _Project.Develop.Runtime.App.Root
         private void InstallConfigs(IContainerBuilder builder)
         {
             builder.Register<ConfigsProviderService>(Lifetime.Singleton);
+            builder.Register<CurrencyPresentationProvider>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 
-            builder.Register<IConfigLoader, ResourcesConfigLoader>(Lifetime.Singleton)
-                .WithParameter<IReadOnlyDictionary<Type, string>>(new Dictionary<Type, string>
-                {
-                    [typeof(GameNavigationConfig)] = "Configs/GameNavigationConfig",
-                    [typeof(MapDataConfig)] = "Configs/MapDataConfig",
-                    [typeof(CurrencyPresentationCatalog)] = "Configs/CurrencyPresentationCatalog",
-                    [typeof(LevelsCatalog)] =  "Configs/LevelCatalog"
-                });
+            builder.Register<IConfigLoader, AddresablesConfigLoader>(Lifetime.Singleton)
+                .WithParameter("label", AddressablesLabels.CONFIG);
+
         }
         
         private void InstallFlow(IContainerBuilder builder)

@@ -9,8 +9,6 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Gamepla
 {
     public class GameplayCoordinator : ViewCoordinatorBase, IGameplayUICoordinator
     {
-        private const string HUD_ADDRESS = "UI/GameplayHudView";
-
         private readonly UIRoot _uiRoot;
         private readonly IViewFactory _viewFactory;
         private readonly IPresenterFactory _presenterFactory;
@@ -25,7 +23,7 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Gamepla
         public override async UniTask BootstrapAsync(CancellationToken cancellationToken)
         {
             GameplayHUDView view = await _viewFactory.CreateAsync<GameplayHUDView>(
-                HUD_ADDRESS, _uiRoot.HudLayer, cancellationToken: cancellationToken);
+                GameplayViewAddresses.GAMEPLAY_HUD_VIEW, _uiRoot.HudLayer, cancellationToken: cancellationToken);
 
             GameplayHudPresenter presenter = _presenterFactory.Create<GameplayHudPresenter>(view);
             AttachChild(presenter);

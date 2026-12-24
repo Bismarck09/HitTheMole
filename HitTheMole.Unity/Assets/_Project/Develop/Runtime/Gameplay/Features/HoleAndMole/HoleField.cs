@@ -4,8 +4,8 @@ namespace _Project.Develop.Runtime
 {
     public class HoleField : MonoBehaviour
     {
-        private const float HOLE_SPACING = 1f / 3f;
-        private const float HOLE_HEIGHT = 0.49f;
+        private const float HOLE_SPACING = 2;
+        private const float HOLE_HEIGHT = 0f;
 
         [SerializeField] private Transform _holePrefab;
 

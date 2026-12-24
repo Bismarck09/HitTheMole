@@ -32,6 +32,7 @@ namespace _Project.Develop.Runtime.App.Gameplay
 
             builder.Register<LoadHoleAndMoleStep>(Lifetime.Transient);
             builder.Register<ActivateGameplayUIStep>(Lifetime.Transient);
+            builder.Register<LoadMapStep>(Lifetime.Transient);
             
             InstallUI(builder);
         }

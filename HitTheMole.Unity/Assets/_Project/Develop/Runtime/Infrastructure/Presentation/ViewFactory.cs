@@ -6,6 +6,7 @@ using _Project.Develop.Runtime.Infrastructure.AssetsLoader;
 using _Project.Develop.Runtime.Infrastructure.Pooling;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using VContainer;
 using VContainer.Unity;
 using Object = UnityEngine.Object;
@@ -47,6 +48,11 @@ namespace _Project.Develop.Runtime.Infrastructure.Presentation
             _activeViews.Clear();
             _pool?.Dispose();
         }
+
+        public UniTask<TView> CreateAsync<TView>(AssetReference reference, Transform parent, bool pool = false,
+            CancellationToken cancellationToken = default)
+            where TView : class, IView
+            => CreateAsync<TView>(AssetReferenceKey.Get(reference), parent, pool, cancellationToken);
 
         public async UniTask<TView> CreateAsync<TView>(string address, Transform parent, bool pool = false,
             CancellationToken cancellationToken = default)

@@ -4,14 +4,13 @@ using _Project.Develop.Runtime.Infrastructure._Project.Develop.Runtime.Infrastru
 using _Project.Develop.Runtime.Infrastructure._Project.Develop.Runtime.Infrastructure.Presentation.Scope;
 using _Project.Develop.Runtime.Infrastructure.LoadingScreen;
 using _Project.Develop.Runtime.Infrastructure.Presentation;
+using _Project.Develop.Runtime.Presentation.Global;
 using Cysharp.Threading.Tasks;
 
 namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Global.LoadingScreen
 {
     public class LoadingScreenCoordinator : ViewCoordinatorBase, IGlobalUICoordinator, ILoadingScreen
     {
-        private const string LOADING_SCREEN_ADDRESS = "UI/MainLoadingScreen";
-
         private readonly UIRoot _uiRoot;
         private readonly IViewFactory _viewFactory;
         private readonly IPresenterFactory _presenterFactory;
@@ -70,7 +69,7 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Global.
             _model.Reset();
 
             LoadingScreenView view = await _viewFactory.CreateAsync<LoadingScreenView>(
-                LOADING_SCREEN_ADDRESS,
+                GlobalViewAddresses.LOADING_SCREEN,
                 _uiRoot.LoadingScreenLayer,
                 pool: true,
                 cancellationToken: cancellationToken);

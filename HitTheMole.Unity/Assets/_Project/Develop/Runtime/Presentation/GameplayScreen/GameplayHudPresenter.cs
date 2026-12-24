@@ -12,8 +12,6 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Gamepla
 {
     public class GameplayHudPresenter : Presenter<GameplayHUDView>
     {
-        private const string RESULT_POPUP_ADDRESS = "UI/GameplayResultPopup";
-
         private readonly LevelData _levelData;
         private readonly IPopupService _popupService;
 
@@ -53,7 +51,7 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.Gamepla
         private async UniTask ShowResultAsync(GameplayResultParams result, CancellationToken cancellationToken)
         {
             Presenter popup = await _popupService.ShowPopupAsync<GameplayResultPresenter>(
-                RESULT_POPUP_ADDRESS, result, cancellationToken, ContentShowTiming.AfterOpen);
+                GameplayViewAddresses.RESULT_POPUP, result, cancellationToken, ContentShowTiming.AfterOpen);
 
             if (popup != null)
                 AttachChild(popup);

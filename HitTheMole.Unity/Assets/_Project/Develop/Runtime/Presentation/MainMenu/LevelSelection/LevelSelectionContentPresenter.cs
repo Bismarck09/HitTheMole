@@ -13,7 +13,6 @@ namespace _Project.Develop.Runtime.Presentation.MainMenu.LevelSelection
 {
     public sealed class LevelSelectionContentPresenter : Presenter<LevelSelectionContentView>
     {
-        private const string LEVEL_VIEW_ADDRESS = "UI/LevelView";
         private const float LEVEL_APPEAR_STAGGER = 0.12f;
 
         private readonly ConfigsProviderService _configs;
@@ -50,7 +49,7 @@ namespace _Project.Develop.Runtime.Presentation.MainMenu.LevelSelection
                 int levelNumber = i + 1;
 
                 LevelView levelView = await _viewFactory.CreateAsync<LevelView>(
-                    LEVEL_VIEW_ADDRESS,
+                    MainMenuViewAddresses.LEVEL_VIEW,
                     View.LevelsContainer,
                     pool: true,
                     cancellationToken: cancellationToken);
@@ -59,8 +58,8 @@ namespace _Project.Develop.Runtime.Presentation.MainMenu.LevelSelection
                     levelView,
                     new LevelPresenterParams(
                         levelNumber,
-                        levelNumber < _playerProgress.LevelCount,
-                        levelNumber > _playerProgress.LevelCount));
+                        _playerProgress.IsPassed(levelNumber),
+                        !_playerProgress.IsUnlocked(levelNumber)));
 
                 levelPresenter.Pressed += OnLevelPressed;
 

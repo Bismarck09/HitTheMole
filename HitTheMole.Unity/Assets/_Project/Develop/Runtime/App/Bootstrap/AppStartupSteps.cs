@@ -17,9 +17,10 @@ namespace _Project.Develop.Runtime.App.Bootstrap
         public IReadOnlyList<FlowStep> Build() => new[]
         {
             new FlowStep(_factory.Create<ActivateGlobalUIStep>(), 1),
+            new FlowStep(_factory.Create<ShowLoadingScreenStep>()),
             new FlowStep(_factory.Create<LoadConfigsStep>(), 2f),
-            new FlowStep(_factory.Create<LoadPlayerDataStep>()),
-            new FlowStep(_factory.Create<ShowLoadingScreenStep>())
+            new FlowStep(_factory.Create<LoadCurrencyIconsStep>()),
+            new FlowStep(_factory.Create<LoadPlayerDataStep>())
         };
     }
 }

@@ -38,7 +38,7 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneTransitions
         {
             if (_isRunning)
             {
-                Debug.LogWarning($"Transition is already running, switch to {sceneKey} ignored");
+                Debug.LogWarning($"Transition is already running, new switch ignored");
                 return;
             }
 
@@ -72,7 +72,7 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneTransitions
 
             if (scope == null || scope.Container == null)
                 throw new InvalidOperationException(
-                    $"Scene {sceneKey}: no built LifetimeScope found — scope missing or its build failed");
+                    $"Scene {scene.name}: no built LifetimeScope found — scope missing or its build failed");
 
             return scope.Container.Resolve<ISceneBootstrap>();
         }

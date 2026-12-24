@@ -15,7 +15,8 @@ namespace _Project.Develop.Runtime.App.MainMenu
 
         public IReadOnlyList<FlowStep> Build() => new[]
         {
-            new FlowStep(_factory.Create<ActivateMainMenuUIStep>(), 1f),
+            new FlowStep(_factory.Create<WarmupMainMenuAssetsStep>(), 1f),
+            new FlowStep(_factory.Create<ActivateMainMenuUIStep>(), 1f)
         };
     }
 }

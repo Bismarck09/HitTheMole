@@ -16,6 +16,7 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.App.Gameplay
 
         public IReadOnlyList<FlowStep> Build() => new[]
         {
+            new FlowStep(_factory.Create<LoadMapStep>(), 2f),
             new FlowStep(_factory.Create<LoadHoleAndMoleStep>(), 1f),
             new FlowStep(_factory.Create<ActivateGameplayUIStep>(), 0.5f)
         };

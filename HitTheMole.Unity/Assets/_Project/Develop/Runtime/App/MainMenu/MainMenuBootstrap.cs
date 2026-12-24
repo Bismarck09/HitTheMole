@@ -1,5 +1,8 @@
+using System;
 using System.Text;
 using System.Threading;
+using _Project.Develop.Runtime.App.Content;
+using _Project.Develop.Runtime.Infrastructure.AssetsLoader;
 using _Project.Develop.Runtime.Infrastructure.Flow;
 using _Project.Develop.Runtime.Infrastructure.SceneTransitions;
 using _Project.Develop.Runtime.Meta.Features.Economy;
@@ -10,7 +13,7 @@ using VContainer.Unity;
 
 namespace _Project.Develop.Runtime.App.MainMenu
 {
-    public sealed class MainMenuBootstrap : ISceneBootstrap
+    public sealed class MainMenuBootstrap : ISceneBootstrap, IDisposable
     {
         private const string FLOW_NAME = "Main menu startup";
         
@@ -18,13 +21,16 @@ namespace _Project.Develop.Runtime.App.MainMenu
         private readonly WalletService _wallet;
         private readonly MainMenuStartupSteps _mainMenuStartupSteps;
         private readonly FlowRunner _runner;
+        private readonly IAssetsLoader _assetsLoader;
 
-        public MainMenuBootstrap(PlayerProgressService playerProgress, WalletService wallet,  MainMenuStartupSteps mainMenuStartupSteps,  FlowRunner runner)
+        public MainMenuBootstrap(PlayerProgressService playerProgress, WalletService wallet, 
+            MainMenuStartupSteps mainMenuStartupSteps,  FlowRunner runner, IAssetsLoader assetsLoader)
         {
             _playerProgress = playerProgress;
             _wallet = wallet;
             _mainMenuStartupSteps = mainMenuStartupSteps;
             _runner = runner;
+            _assetsLoader = assetsLoader;
         }
 
         public async UniTask InitializeAsync(IFlowProgress progress, CancellationToken cancellationToken)
@@ -47,6 +53,14 @@ namespace _Project.Develop.Runtime.App.MainMenu
             }
 
             Debug.Log("Нажмите цифру для выбора уровня.");
+        }
+        
+        public void Dispose()
+        {
+            if (Application.exitCancellationToken.IsCancellationRequested)
+                return;
+
+            _assetsLoader.ReleaseWarmupByLabel(AddressablesLabels.WARMUP_MENU);
         }
     }
 }

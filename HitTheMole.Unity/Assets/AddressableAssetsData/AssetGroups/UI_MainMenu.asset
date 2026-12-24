@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_MainMenu
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: UI_MainMenu
+  m_GUID: 80262b001db0bb44da05e2b8ecb66965
+  m_SerializeEntries:
+  - m_GUID: 5914718e5583d3b49953779bdf86a770
+    m_Address: ui/menu/level-select-popup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - warmup-menu
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 677cb0d31d90ab84bb94798407d482df
+    m_Address: atlas/main-menu
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 94c21a0c11eaecd4f8226f31069c1a65
+    m_Address: ui/menu/level-card
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - warmup-menu
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de3125d16da646744a3d5198159253e2
+    m_Address: ui/menu/screen
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - warmup-menu
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dfa5f7927e12353459405b4ba5ad3b33
+    m_Address: ui/menu/currency-chip
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - warmup-menu
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 80271b3e37b392746b9066b76763f40d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 26629d62a2445f24281e634f465d2bca, type: 2}
+    - {fileID: 11400000, guid: ba75ddc3d270d4947b3197e886b2511b, type: 2}

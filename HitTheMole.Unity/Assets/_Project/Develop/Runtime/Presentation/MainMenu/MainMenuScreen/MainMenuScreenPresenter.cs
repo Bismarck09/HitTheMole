@@ -1,6 +1,7 @@
 using System.Threading;
 using _Project.Develop.Runtime.Infrastructure._Project.Develop.Runtime.Infrastructure.Presentation.Presenters;
 using _Project.Develop.Runtime.Infrastructure.Presentation;
+using _Project.Develop.Runtime.Presentation.MainMenu;
 using _Project.Develop.Runtime.Presentation.MainMenu.LevelSelection;
 using _Project.Develop.Runtime.Presentation.MainMenu.Wallet;
 using _Project.Develop.Runtime.Presentation.Popups;
@@ -10,8 +11,6 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.MainMen
 {
     public class MainMenuScreenPresenter : Presenter<MainMenuScreenView>
     {
-        private const string LEVEL_SELECTION_POPUP_ADDRESS = "UI/LevelSelectionPopup";
-
         private readonly IPopupService _popupService;
         private readonly IPresenterFactory _presenterFactory;
 
@@ -47,7 +46,7 @@ namespace _Project.Develop.Runtime._Project.Develop.Runtime.Presentation.MainMen
         }
 
         private void OnPlayPressed() =>
-            ShowPopupAsync<LevelSelectionContentPresenter>(LEVEL_SELECTION_POPUP_ADDRESS).Forget();
+            ShowPopupAsync<LevelSelectionContentPresenter>(MainMenuViewAddresses.LEVEL_SELECTION_POPUP).Forget();
 
         private async UniTask ShowPopupAsync<TContentPresenter>(string address)
             where TContentPresenter : Presenter

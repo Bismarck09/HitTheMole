@@ -28,6 +28,7 @@ namespace _Project.Develop.Runtime.App.MainMenu
             builder.Register<MainMenuStartupSteps>(Lifetime.Singleton);
             builder.Register<FlowStepsFactory>(Lifetime.Singleton);
 
+            builder.Register<WarmupMainMenuAssetsStep>(Lifetime.Transient);
             builder.Register<ActivateMainMenuUIStep>(Lifetime.Transient);
         }
 

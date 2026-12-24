@@ -26,6 +26,7 @@ namespace _Project.Develop.Runtime.Infrastructure.LoadingScreen
 
             Description = description;
             Progress01 = clampedProgress;
+            
             Changed?.Invoke();
         }
     }

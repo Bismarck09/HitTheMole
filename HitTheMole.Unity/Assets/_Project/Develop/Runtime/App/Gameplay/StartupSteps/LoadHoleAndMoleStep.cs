@@ -14,7 +14,7 @@ internal sealed class LoadHoleAndMoleStep : IFlowStep
     private readonly MoleHoleRepository _repository;
     private readonly GameplayInputSceneArgs  _sceneArgs;
 
-    public string Name { get; } = "Load Hole and Mole";
+    public string Name => "Load Hole and Mole";
     
     public LoadHoleAndMoleStep(GameFieldFactory gameFieldFactory, ConfigsProviderService configsProviderService,
         MoleHoleRepository repository, GameplayInputSceneArgs sceneArgs)
@@ -43,6 +43,7 @@ internal sealed class LoadHoleAndMoleStep : IFlowStep
             {
                 Vector3 position = field.GetHolePosition(row, column, rows, columns);
                 CreateHoleWithMole(field, position, row * columns + column + 1);
+                progress.Report((column + 1) * (row + 1) / (columns * rows));
                 
                 await UniTask.NextFrame(cancellationToken);
             }

@@ -10,8 +10,6 @@ namespace _Project.Develop.Runtime.Presentation.MainMenu.Wallet
 {
     public sealed class MetaWalletPresenter : Presenter<MetaWalletView>
     {
-        private const string CURRENCY_CHIP_ADDRESS = "UI/MetaCurrencyChip";
-
         private readonly WalletService _wallet;
         private readonly IViewFactory _viewFactory;
         private readonly IPresenterFactory _presenterFactory;
@@ -32,7 +30,7 @@ namespace _Project.Develop.Runtime.Presentation.MainMenu.Wallet
             foreach (CurrencyId currency in _wallet.Currencies)
             {
                 ResourceView chipView = await _viewFactory.CreateAsync<ResourceView>(
-                    CURRENCY_CHIP_ADDRESS,
+                    MainMenuViewAddresses.CURRENCY_CHIP,
                     View.CurrencyContainer,
                     pool: true,
                     cancellationToken: cancellationToken);

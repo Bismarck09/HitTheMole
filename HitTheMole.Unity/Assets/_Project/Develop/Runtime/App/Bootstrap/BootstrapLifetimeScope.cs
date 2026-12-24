@@ -18,6 +18,7 @@ namespace _Project.Develop.Runtime.App.Bootstrap
             builder.Register<LoadConfigsStep>(Lifetime.Transient);
             builder.Register<LoadPlayerDataStep>(Lifetime.Transient);
             builder.Register<ShowLoadingScreenStep>(Lifetime.Transient);
+            builder.Register<LoadCurrencyIconsStep>(Lifetime.Transient);
         }
     }
 }

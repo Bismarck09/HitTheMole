@@ -66,7 +66,8 @@ namespace _Project.Develop.Runtime.Infrastructure.SceneManagement
 
             if (index >= 0)
             {
-                Debug.Log($"Scene {sceneKey} is already loaded");
+                Scene loadedScene = _loadedScenes[index].Scene;
+                Debug.Log($"Scene {loadedScene.name} is already loaded");
                 return _loadedScenes[index].Scene;
             }
             
