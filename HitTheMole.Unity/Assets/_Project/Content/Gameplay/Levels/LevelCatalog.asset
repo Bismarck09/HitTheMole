@@ -34,7 +34,7 @@ MonoBehaviour:
     _popUpDuration: 1.25
     _goldPerClick: 2
     _mapScene:
-      m_AssetGUID: 45c08af0f3ab1084ca1a58cb3909e701
+      m_AssetGUID: 2e68a72112631244f9c008d9bf370d5b
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 
@@ -47,7 +47,7 @@ MonoBehaviour:
     _popUpDuration: 1
     _goldPerClick: 3
     _mapScene:
-      m_AssetGUID: 2e68a72112631244f9c008d9bf370d5b
+      m_AssetGUID: 45c08af0f3ab1084ca1a58cb3909e701
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 

@@ -12,6 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c69e72b60c716408ba6e296573a8ea25, type: 3}
   m_Name: MapDataConfig
   m_EditorClassIdentifier: _Project.Runtime::_Project.Develop.Runtime.MapDataConfig
-  _holeField: {fileID: 6902351692816015417, guid: 3c7e8813983d2444586d570154c5cc77, type: 3}
-  _molePrefab: {fileID: -6583684647445596132, guid: 39f78e9a6dfb73f4eada2e322b777057, type: 3}
+  _holeField:
+    m_AssetGUID: 3c7e8813983d2444586d570154c5cc77
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  _molePrefab:
+    m_AssetGUID: 39f78e9a6dfb73f4eada2e322b777057
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   _startingGold: 100

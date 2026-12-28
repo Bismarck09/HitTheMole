@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: a64f67b9b9517a140a9b8bf63edeafe6
   m_currentHash:
     serializedVersion: 2
-    Hash: 5494b496f01f3f448250a9f8c127d7ce
+    Hash: 00000000000000000000000000000000
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -65,6 +65,7 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: a4bccd24d3d98604aa0c80ad6a53ec66, type: 2}
   - {fileID: 11400000, guid: 8b6b657bf69210244ac5908c7059ece8, type: 2}
+  - {fileID: 11400000, guid: be3a92107b1cd554dad04dbc5bfa3456, type: 2}
   - {fileID: 11400000, guid: 13f0f42b7d981e44eb7e81d457abd489, type: 2}
   - {fileID: 11400000, guid: b90a3c9ff68437b4397e3611877a9ec2, type: 2}
   - {fileID: 11400000, guid: 814f8255378834e46989db56692c5e99, type: 2}

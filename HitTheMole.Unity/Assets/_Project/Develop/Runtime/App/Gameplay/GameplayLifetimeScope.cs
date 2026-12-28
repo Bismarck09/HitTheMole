@@ -20,7 +20,6 @@ namespace _Project.Develop.Runtime.App.Gameplay
         {
             builder.Register<GameFieldFactory>(Lifetime.Scoped);
             builder.Register<MoleHoleRepository>(Lifetime.Scoped);
-            builder.Register<LoadHoleAndMoleStep>(Lifetime.Scoped);
             builder.Register<LevelData>(Lifetime.Scoped);
             builder.Register<ISceneBootstrap, GameplayBootstrap>(Lifetime.Scoped);
 
@@ -30,7 +29,7 @@ namespace _Project.Develop.Runtime.App.Gameplay
             builder.Register<GameplayStartupSteps>(Lifetime.Singleton);
             builder.Register<FlowStepsFactory>(Lifetime.Singleton);
 
-            builder.Register<LoadHoleAndMoleStep>(Lifetime.Transient);
+            builder.Register<LoadHoleAndMoleStep>(Lifetime.Scoped);
             builder.Register<ActivateGameplayUIStep>(Lifetime.Transient);
             builder.Register<LoadMapStep>(Lifetime.Transient);
             

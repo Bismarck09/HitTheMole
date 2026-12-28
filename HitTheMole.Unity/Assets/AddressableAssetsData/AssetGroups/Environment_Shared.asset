@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Environment_Shared
   m_GUID: afd65dc37daecc44b8aaadb84fc08ec0
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 07b90542e748d8c45bba9e4cf4883451
+    m_Address: material/garden-palette
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7e2460b224a94c498e39ec934875e49
+    m_Address: texture/garden-palette
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 80271b3e37b392746b9066b76763f40d, type: 2}
   m_SchemaSet:
